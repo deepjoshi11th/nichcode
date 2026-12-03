@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import time
 import logging
-from app.caching.semantic import SemanticCache
 
 from ..models import Question, BiJ
 from ..config import supabase
@@ -14,7 +13,7 @@ from ..config import supabase
 logger = logging.getLogger(__name__)
 
 # Setup semantic caching
-cache = SemanticCache(min_proximity=0.92)
+# cache = SemanticCache(min_proximity=0.92)
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
@@ -113,11 +112,11 @@ def call_gemini_with_retry(
     Raises:
         Exception: If all retries fail
     """
-    cached_reponse = cache.get(contents)
-    if cached_reponse is not None:
-        result = json.loads(cached_reponse)
-        logger.info(f"Response retrived from cache")
-        return result
+    # cached_reponse = cache.get(contents)
+    # if cached_reponse is not None:
+    #     result = json.loads(cached_reponse)
+    #     logger.info(f"Response retrived from cache")
+    #     return result
     client = genai.Client(api_key=GEMINI_API_KEY)
     delay = initial_delay
     last_error = None
@@ -145,7 +144,7 @@ def call_gemini_with_retry(
                 text = fix_gemma_4_response(response.text)
             else:
                 text = response.text
-            cache.set(contents, text)
+            # cache.set(contents, text)
             result = json.loads(text)
             logger.info(f"Gemini API call successful on attempt {attempt + 1}")
             return result
