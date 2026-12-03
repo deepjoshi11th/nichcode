@@ -1,4 +1,5 @@
 import uuid
+from typing import cast, Any
 from fastapi import APIRouter, HTTPException, status, Depends
 from .models import Game, Question
 from .dependencies import get_current_user
@@ -18,7 +19,7 @@ async def create_game(
     """
     try:
         response = supabase.table("game").upsert({
-            "userId": user.id,
+            "userId": user["id"],
             "gameid": str(uuid.uuid4())
         }, on_conflict="userId").execute()
 
@@ -44,14 +45,15 @@ async def get_current_game(user: dict = Depends(get_current_user)):
     RLS ensures users can only see their own data.
     """
     try:
-        response = supabase.table("game").select("*").eq("userId", user.id).execute()
+        response = supabase.table("game").select("*").eq("userId", user["id"]).execute()
 
-        if response.data:
+        if response and response.data:
+            row = cast(dict[str, Any], response.data[0])
             return {
                 "success": True,
                 "data": {
-                    "gameId": response.data[0]["gameid"],
-                    "userId": response.data[0]["userId"]
+                    "gameId": row["gameid"],
+                    "userId": row["userId"]
                 }
             }
         else:
@@ -91,12 +93,13 @@ async def add_question(
             "option3_semantic_id": request.options[2].semantic_id
         }).execute()
 
-        if response.data:
+        if response and response.data:
+            row = cast(dict[str, Any], response.data[0])
             return {
                 "success": True,
                 "data": {
-                    "id": response.data[0]["id"],
-                    "gameId": response.data[0]["gameId"]
+                    "id": row["id"],
+                    "gameId": row["gameId"]
                 }
             }
         else:
@@ -137,15 +140,16 @@ async def generate_question(
             "option3_semantic_id": question['options'][0]["semantic_id"]
         }).execute()
 
-        if response.data:
+        if response and response.data:
+            row = cast(dict[str, Any], response.data[0])
             return {
                 "success": True,
                 "data": {
-                    "id": response.data[0]["id"],
-                    "gameId": response.data[0]["gameId"],
-                    "text": response.data[0]["text"],
-                    "options": [response.data[0]["option1"]["text"], response.data[0]["option2"]["text"], response.data[0]["option3"]["text"]],
-                    "selected": response.data[0]["selected"],
+                    "id": row["id"],
+                    "gameId": row["gameId"],
+                    "text": row["text"],
+                    "options": [row["option1"]["text"], row["option2"]["text"], row["option3"]["text"]],
+                    "selected": row["selected"],
                     "cont": question['cont'] 
                 }
             }
@@ -201,7 +205,7 @@ async def select_answer(
         response = supabase.table("question").select("*").eq("id", questionId).execute()
         if not response.data:
             raise Exception("Question not found")
-        question = response.data[0]
+        question = cast(dict[str, Any], response.data[0])
         options = [question["option1"]["text"],
                    question["option2"]["text"],
                    question["option3"]["text"]]
