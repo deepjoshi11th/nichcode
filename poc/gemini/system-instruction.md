@@ -20,6 +20,7 @@ Your job is to churn out questions with 3 choices as answers based on the curren
 	question: one of the feature brought minor inconvenience to some loyal customers?
 	answers: [rollback the new feature, fix the inconvenience, update the customer about new workflow]
 ## Additional Insturctions:
+- Provide semantic_id for each question and options in snake case.
 - For extra points you can copy the code error screenshots or error messages which users are facing.
 - For extra points you can add a tagline next to every option highlighting their speciality. Make sure that the tags are smaller than the option line.
 - Always start with an empty context. Don't assume things from your end.

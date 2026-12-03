@@ -1,5 +1,5 @@
 """Pydantic models for request/response validation."""
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class SignupRequest(BaseModel):
@@ -31,9 +31,9 @@ class QRCodeRequest(BaseModel):
     back_color: str = "#000000"
     fill_color: str = "#FFFFFF"
 class Question(BaseModel):
-    id: str
     text: str
-    options: list[str]
+    semantic_id: str = Field(pattern=r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", description="semantic id for the question")
+    options: list[Option]
     selected: str
     cont: bool
 
@@ -50,3 +50,7 @@ class BiJ(BaseModel):
 class Judgement(BaseModel):
     title: str
     justification: str
+
+class Option(BaseModel):
+    text: str
+    semantic_id: str = Field(pattern=r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", description="semantic id for the option")
