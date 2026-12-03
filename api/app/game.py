@@ -80,11 +80,15 @@ async def add_question(
     try:
         response = supabase.table("question").insert({
             "text": request.text,
-            "option1": request.options[0],
-            "option2": request.options[1],
-            "option3": request.options[2],
+            "option1": request.options[0].text,
+            "option2": request.options[1].text,
+            "option3": request.options[2].text,
             "selected": 0,
             "gameId": gameId,
+            "question_semantic_id": request.semantic_id,
+            "option1_semantic_id": request.options[0].semantic_id,
+            "option2_semantic_id": request.options[1].semantic_id,
+            "option3_semantic_id": request.options[2].semantic_id
         }).execute()
 
         if response.data:
@@ -122,11 +126,15 @@ async def generate_question(
         question = gen_q(gameId)
         response = supabase.table("question").insert({
             "text": question['text'],
-            "option1": question['options'][0],
-            "option2": question['options'][1],
-            "option3": question['options'][2],
+            "option1": question['options'][0]['text'],
+            "option2": question['options'][1]['text'],
+            "option3": question['options'][2]['text'],
             "selected": 0,
             "gameId": gameId,
+            "question_semantic_id": question["semantic_id"],
+            "option1_semantic_id": question['options'][0]["semantic_id"],
+            "option2_semantic_id": question['options'][0]["semantic_id"],
+            "option3_semantic_id": question['options'][0]["semantic_id"]
         }).execute()
 
         if response.data:
@@ -136,7 +144,7 @@ async def generate_question(
                     "id": response.data[0]["id"],
                     "gameId": response.data[0]["gameId"],
                     "text": response.data[0]["text"],
-                    "options": [response.data[0]["option1"], response.data[0]["option2"], response.data[0]["option3"]],
+                    "options": [response.data[0]["option1"]["text"], response.data[0]["option2"]["text"], response.data[0]["option3"]["text"]],
                     "selected": response.data[0]["selected"],
                     "cont": question['cont'] 
                 }
@@ -194,9 +202,12 @@ async def select_answer(
         if not response.data:
             raise Exception("Question not found")
         question = response.data[0]
-        if answer not in [question["option1"], question["option2"], question["option3"]]:
+        options = [question["option1"]["text"],
+                   question["option2"]["text"],
+                   question["option3"]["text"]]
+        if answer not in options:
             raise Exception("Invalid answer option")
-        ind = [question["option1"], question["option2"], question["option3"]].index(answer) + 1
+        ind = options.index(answer) + 1
         response = supabase.table("question").update({
             "selected": ind,
         }).eq("id", questionId).execute()
