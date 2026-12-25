@@ -8,9 +8,9 @@
       ]
     },
     "api": {
-      "root": "api/",
+      "root": ".",
       "framework": "fastapi",
-      "entrypoint": "main:app",
+      "entrypoint": "api/main.py",
       "bindings": [
         {
           "type": "service",

@@ -2,6 +2,10 @@
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app import create_app
 
 
