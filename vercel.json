@@ -3,7 +3,6 @@
   "services": {
     "frontend": {
       "root": "frontend/",
-      "framework": null,
       "rewrites": [
         { "source": "/:path*", "destination": "/index.html" }
       ]
