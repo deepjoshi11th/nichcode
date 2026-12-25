@@ -19,7 +19,7 @@ async def create_game(
     """
     try:
         response = supabase.table("game").upsert({
-            "userId": user["id"],
+            "userId": dict(user)["id"],
             "gameid": str(uuid.uuid4())
         }, on_conflict="userId").execute()
 
@@ -45,7 +45,7 @@ async def get_current_game(user: dict = Depends(get_current_user)):
     RLS ensures users can only see their own data.
     """
     try:
-        response = supabase.table("game").select("*").eq("userId", user["id"]).execute()
+        response = supabase.table("game").select("*").eq("userId", dict(user)["id"]).execute()
 
         if response and response.data:
             row = cast(dict[str, Any], response.data[0])
@@ -136,8 +136,8 @@ async def generate_question(
             "gameId": gameId,
             "question_semantic_id": question["semantic_id"],
             "option1_semantic_id": question['options'][0]["semantic_id"],
-            "option2_semantic_id": question['options'][0]["semantic_id"],
-            "option3_semantic_id": question['options'][0]["semantic_id"]
+            "option2_semantic_id": question['options'][1]["semantic_id"],
+            "option3_semantic_id": question['options'][2]["semantic_id"]
         }).execute()
 
         if response and response.data:
@@ -148,7 +148,7 @@ async def generate_question(
                     "id": row["id"],
                     "gameId": row["gameId"],
                     "text": row["text"],
-                    "options": [row["option1"]["text"], row["option2"]["text"], row["option3"]["text"]],
+                    "options": [row["option1"], row["option2"], row["option3"]],
                     "selected": row["selected"],
                     "cont": question['cont'] 
                 }
@@ -206,9 +206,9 @@ async def select_answer(
         if not response.data:
             raise Exception("Question not found")
         question = cast(dict[str, Any], response.data[0])
-        options = [question["option1"]["text"],
-                   question["option2"]["text"],
-                   question["option3"]["text"]]
+        options = [question["option1"],
+                   question["option2"],
+                   question["option3"]]
         if answer not in options:
             raise Exception("Invalid answer option")
         ind = options.index(answer) + 1
