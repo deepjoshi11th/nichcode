@@ -24,12 +24,14 @@
           "destination": "/index.html"
         }
       ],
-      "bindings": {
-        "type": "service",
-        "service": "pdf_compiler",
-        "format": "url",
-        "env": "PDF_COMPILER_URL"
-      }
+      "bindings": [
+        {
+          "type": "service",
+          "service": "pdf_compiler",
+          "format": "url",
+          "env": "PDF_COMPILER_URL"
+        }
+      ]
     },
     "pdf_compiler": {
       "root": "pdf-compiler/",
