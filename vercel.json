@@ -20,7 +20,7 @@
           "destination": "api/main.py"
         },
         {
-          "source": "/(?!.*\\.(js|css|ico|json)$)(.*)",
+          "source": "/((?!.*\\.(?:js|css|ico|json)$).*)",
           "destination": "/index.html"
         }
       ],
