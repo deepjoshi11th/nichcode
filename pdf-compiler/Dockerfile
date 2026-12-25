@@ -5,7 +5,7 @@ ENV TEXMFHOME=/opt/texmf
 COPY ./latex/ ./latex
 COPY ./prompting/ ./prompting
 COPY ./server.py ./
-COPY ./model.py ./
+COPY ./models.py ./
 
 RUN tlmgr install sourcesanspro xkeyval moresize anyfontsize csquotes xcolor enumitem titlesec standalone currfile filehook filemod blindtext svn-prov ly1
 RUN apk add python3 py3-pip && \
